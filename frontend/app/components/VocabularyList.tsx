@@ -22,6 +22,7 @@ export const VocabularyList: React.FC = () => {
   const [showModal, setShowModal] = useState(false);
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
   const [wordDetails, setWordDetails] = useState<Record<string, WordDetail>>({});
+  const [loadingMeanings, setLoadingMeanings] = useState(false);
 
   useEffect(() => {
     async function fetchVocabulary() {
@@ -51,6 +52,28 @@ export const VocabularyList: React.FC = () => {
     setSelectedWord(word);
   };
 
+  const fetchAllMeanings = async (words: string[]) => {
+    setLoadingMeanings(true);
+    const newDetails: Record<string, WordDetail> = { ...wordDetails };
+    
+    for (const word of words) {
+      if (!newDetails[word]) {
+        try {
+          const res = await fetch(
+            `http://localhost:5000/api/vocabulary/meaning/${encodeURIComponent(word)}`
+          );
+          const json = await res.json();
+          newDetails[word] = json;
+        } catch (error) {
+          console.error(`Failed to fetch meaning for ${word}`, error);
+        }
+      }
+    }
+    
+    setWordDetails(newDetails);
+    setLoadingMeanings(false);
+  };
+
   if (!data) {
     return (
       <div className="rounded-3xl bg-gradient-to-br from-[#20C997] to-[#13B981] p-8 text-white">
@@ -70,7 +93,10 @@ export const VocabularyList: React.FC = () => {
             </h2>
           </div>
           <Button
-            onClick={() => setShowModal(true)}
+            onClick={() => {
+              setShowModal(true);
+              fetchAllMeanings(data.allWords);
+            }}
             className="rounded-full bg-white text-secondary"
           >
             View All
@@ -104,14 +130,22 @@ export const VocabularyList: React.FC = () => {
             </div>
 
             {!selectedWord && (
-              <div className="grid grid-cols-2 gap-2 max-h-[60vh] overflow-y-auto">
+              <div className="space-y-2 max-h-[60vh] overflow-y-auto">
+                {loadingMeanings && (
+                  <p className="text-center text-white">Loading meanings...</p>
+                )}
                 {data.allWords.map((word) => (
                   <button
                     key={word}
-                    onClick={() => fetchMeaning(word)}
-                    className="rounded-lg bg-yellow-500 px-3 py-2 text-left hover:bg-muted/70"
+                    onClick={() => setSelectedWord(word)}
+                    className="w-full rounded-lg bg-yellow-500 px-4 py-3 text-left hover:bg-yellow-400 transition"
                   >
-                    {word}
+                    <div className="font-semibold">{word}</div>
+                    {wordDetails[word]?.meaning && (
+                      <div className="text-sm opacity-90">
+                        {wordDetails[word].meaning}
+                      </div>
+                    )}
                   </button>
                 ))}
               </div>
