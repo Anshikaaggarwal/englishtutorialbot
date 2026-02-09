@@ -7,9 +7,11 @@ import { AssessmentFlow } from '@/app/components/AssessmentFlow';
 import { Dashboard } from '@/app/components/Dashboard';
 
 function AppContent() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const [assessmentComplete, setAssessmentComplete] = useState(false);
-
+  if (loading) {
+    return <div>Checking authentication…</div>;
+  }
   if (!user) {
     return <LoginPage />;
   }
@@ -22,9 +24,9 @@ function AppContent() {
 }
 
 export default function Home() {
+  
   return (
-    <AuthProvider>
       <AppContent />
-    </AuthProvider>
+    
   );
 }
