@@ -50,12 +50,12 @@ export const Chatbot: React.FC<ChatbotProps> = ({ isOpen, onClose, userLevel = '
     try {
       const response = await fetch(`${API_BASE_URL}/api/llm/chat`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           message: userMessage,
-          sessionId: userLevel || 'default',
         }),
       });
 
@@ -150,6 +150,9 @@ export const Chatbot: React.FC<ChatbotProps> = ({ isOpen, onClose, userLevel = '
   };
 
   const toggleRecording = () => {
+    if (typeof window !== 'undefined') {
+    window.speechSynthesis.cancel();
+  }
     if (isRecording && recognitionRef.current) {
       recognitionRef.current.stop();
       setIsRecording(false);

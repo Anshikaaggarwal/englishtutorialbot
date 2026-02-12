@@ -16,7 +16,6 @@ const vocabularyRoutes = require('./routes/vocabulary');
 // Connect to MongoDB
 connectDB();
 
-// Middleware
 app.use(
   cors({
     origin: "http://localhost:3000", // frontend URL
@@ -40,7 +39,7 @@ app.use(
 
 app.use(passport.initialize());
 app.use(passport.session());
-app.use('/api/vocabulary', vocabularyRoutes);
+
 
 // Google OAuth Strategy
 passport.use(
@@ -195,6 +194,12 @@ app.post("/api/auth/logout", (req, res) => {
     res.json({ success: true });
   });
 });
+
+
+const requireAuth = require('./middleware/auth');
+app.use('/api', requireAuth);
+
+app.use('/api/vocabulary', vocabularyRoutes);
 
 // User Update Routes
 
